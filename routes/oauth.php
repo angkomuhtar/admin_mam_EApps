@@ -49,6 +49,12 @@ Route::middleware('client:plant:read')->get('/oauth/client/ping', function () {
     ]);
 })->name('oauth.client.ping');
 
-Route::middleware('client:hrm:read')
-    ->get('/oauth/client/daily-activities', [DailyActivityController::class, 'serviceIndex'])
+Route::middleware('client:hrm:read')->group(function () {
+    Route::get('/oauth/client/daily-activities', [DailyActivityController::class, 'serviceIndex'])
     ->name('oauth.client.daily-activities');
+    Route::prefix('oauth/client/')
+    ->group(function () {
+        Route::get('/employees/plant', [OAuthEmployeeController::class, 'plant'])
+            ->name('oauth.client.master.employees.plant');
+    });
+});

@@ -14,6 +14,27 @@ class OAuthEmployeeController extends Controller
 {
     private const MAX_PER_PAGE = 500;
 
+    public function plant(Request $request)
+    {
+        $employees = Employee::query()
+            ->with(['user.profile', 'position'])
+            ->whereHas('user', fn ($query) => $query->where('status', 'Y'))
+            ->where('company_id', 1)
+            ->where('division_id', 5)
+            ->whereIn('contract_status', ['ACTIVE', 'LAID OFF'])
+            ->orderBy('id')
+            ->get()
+            ->map(fn (Employee $employee) => [
+                'user_id' => $employee->user_id,
+                'nama' => $employee->user?->profile?->name ?? $employee->user?->username,
+                'jabatan' => $employee->position?->position,
+                'nrp' => $employee->nip,
+            ])
+            ->values();
+
+        return ResponseHelper::jsonSuccess('success get data', $employees);
+    }
+
     public function index(Request $request)
     {
         $request->validate([
