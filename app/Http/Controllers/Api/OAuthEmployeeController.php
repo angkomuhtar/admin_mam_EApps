@@ -20,7 +20,7 @@ class OAuthEmployeeController extends Controller
             ->with(['user.profile', 'position'])
             ->whereHas('user', fn ($query) => $query->where('status', 'Y'))
             ->where('company_id', 1)
-            ->where('division_id', 5)
+            ->where('division_id', 4)
             ->whereIn('contract_status', ['ACTIVE', 'LAID OFF'])
             ->orderBy('id')
             ->get()
