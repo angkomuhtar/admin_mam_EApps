@@ -3,9 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 use Tests\Concerns\InteractsWithSeededSchema;
 use Tests\TestCase;
+use Tymon\JWTAuth\Facades\JWTAuth;
 
 /**
  * Regresi: memastikan login JWT lama untuk aplikasi mobile tetap berfungsi

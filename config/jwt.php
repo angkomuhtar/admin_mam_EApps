@@ -57,7 +57,7 @@ return [
         |
         */
 
-        'public' => env('JWT_PUBLIC_KEY'),
+        'public' => @file_get_contents(env('JWT_PUBLIC_KEY', storage_path('jwt-public.pem'))) ?: null,
 
         /*
         |--------------------------------------------------------------------------
@@ -70,7 +70,7 @@ return [
         |
         */
 
-        'private' => env('JWT_PRIVATE_KEY'),
+        'private' => @file_get_contents(env('JWT_PRIVATE_KEY', storage_path('jwt-private.pem'))) ?: null,
 
         /*
         |--------------------------------------------------------------------------
@@ -132,7 +132,7 @@ return [
     |
     */
 
-    'algo' => env('JWT_ALGO', Tymon\JWTAuth\Providers\JWT\Provider::ALGO_HS256),
+    'algo' => env('JWT_ALGO', Tymon\JWTAuth\Providers\JWT\Provider::ALGO_RS256),
 
     /*
     |--------------------------------------------------------------------------
