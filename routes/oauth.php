@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\Api\OAuthEmployeeController;
 use App\Http\Controllers\Api\DailyActivityController;
+use App\Http\Controllers\Api\OAuthEmployeeController;
 use App\Http\Controllers\Api\OAuthMasterController;
 use App\Http\Controllers\Api\OAuthUserController;
 use Illuminate\Support\Facades\Route;
@@ -51,10 +51,10 @@ Route::middleware('client:plant:read')->get('/oauth/client/ping', function () {
 
 Route::middleware('client:hrm:read')->group(function () {
     Route::get('/oauth/client/daily-activities', [DailyActivityController::class, 'serviceIndex'])
-    ->name('oauth.client.daily-activities');
+        ->name('oauth.client.daily-activities');
     Route::prefix('oauth/client/')
-    ->group(function () {
-        Route::get('/employees/plant', [OAuthEmployeeController::class, 'plant'])
-            ->name('oauth.client.master.employees.plant');
-    });
+        ->group(function () {
+            Route::get('/employees', [OAuthEmployeeController::class, 'employees'])
+                ->name('oauth.client.employees');
+        });
 });

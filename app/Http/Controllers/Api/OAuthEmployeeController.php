@@ -14,20 +14,44 @@ class OAuthEmployeeController extends Controller
 {
     private const MAX_PER_PAGE = 500;
 
-    public function plant(Request $request)
+    public function employees(Request $request)
     {
+        $request->validate([
+            'division' => ['nullable', 'string', 'max:100'],
+            'name' => ['nullable', 'string', 'max:100'],
+            'position' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $filters = collect(['division', 'name', 'position'])
+            ->mapWithKeys(fn ($key) => [$key => addcslashes(trim((string) $request->input($key)), '%_\\')]);
+
         $employees = Employee::query()
-            ->with(['user.profile', 'position'])
+            ->with(['user.profile', 'position', 'division'])
             ->whereHas('user', fn ($query) => $query->where('status', 'Y'))
             ->where('company_id', 1)
-            ->where('division_id', 4)
             ->whereIn('contract_status', ['ACTIVE', 'LAID OFF'])
+            ->when($filters['division'] !== '', fn ($query) => $query->whereHas(
+                'division',
+                fn ($q) => $q->where('division', 'like', "%{$filters['division']}%")
+            ))
+            ->when($filters['position'] !== '', fn ($query) => $query->whereHas(
+                'position',
+                fn ($q) => $q->where('position', 'like', "%{$filters['position']}%")
+            ))
+            ->when($filters['name'] !== '', function ($query) use ($filters) {
+                $like = "%{$filters['name']}%";
+                $query->where(function ($query) use ($like) {
+                    $query->whereHas('user.profile', fn ($q) => $q->where('name', 'like', $like))
+                        ->orWhereHas('user', fn ($q) => $q->where('username', 'like', $like));
+                });
+            })
             ->orderBy('id')
             ->get()
             ->map(fn (Employee $employee) => [
                 'user_id' => $employee->user_id,
                 'nama' => $employee->user?->profile?->name ?? $employee->user?->username,
                 'jabatan' => $employee->position?->position,
+                'divisi' => $employee->division?->division,
                 'nrp' => $employee->nip,
             ])
             ->values();
@@ -46,8 +70,8 @@ class OAuthEmployeeController extends Controller
         $employees = Employee::query()
             ->with(['user.profile', 'company', 'division', 'position.position_class', 'project'])
             ->whereHas('user', function ($query) {
-                    $query->where('status', 'Y');
-                })
+                $query->where('status', 'Y');
+            })
             ->where('company_id', 1)
             ->where('division_id', 5)
             ->whereIn('contract_status', ['ACTIVE', 'LAID OFF'])
