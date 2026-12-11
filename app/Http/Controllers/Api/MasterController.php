@@ -85,9 +85,17 @@ class MasterController extends Controller
     {
         try {
             $name = $request->name ?? 'arrrgghh';
-            $data = $data = UserProfileView::where('status', 'Y')->where('name', 'LIKE', '%'.$name.'%')->get();
+            $data = UserProfileView::where('status', 'Y')->where('name', 'LIKE', '%'.$name.'%');
+            
+            if($request->has('limit')){
+                $data = $data->limit($request->limit);
+            }
 
-            return ResponseHelper::jsonSuccess('success get data', $data);
+            if($request->has('position')){
+                $data = $data->where('position', 'LIKE', '%'.$request->position.'%');
+            }
+
+            return ResponseHelper::jsonSuccess('success get data', $data->get());
         } catch (\Exception $err) {
             return ResponseHelper::jsonError($err->getMessage(), 500);
         }
