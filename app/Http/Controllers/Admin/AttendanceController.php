@@ -11,8 +11,6 @@ use App\Models\Shift;
 use App\Models\Project;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
-use Illuminate\Support\Facades\Validator;
-use App\Helpers\ResponseHelper;
 use Carbon\Carbon;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
@@ -350,22 +348,11 @@ class AttendanceController extends Controller
             $sec_pulang = 0;
             $hit_datang= '';
             $sec_datang= 0;
-            if (isset($today_data->clock_in)) {
-                $user = Carbon::parse($today_data->clock_in) ;
-                $jam = Carbon::parse($today_data->shift->start);
-                if ($user->gte($jam)) {
-                    $sec_datang = $user->diffInSeconds($jam);
-                    $hit_datang = gmdate('H:i', $sec_datang);
-                }
-            }
-            if (isset($today_data->clock_out)) {
-                $user = Carbon::parse($today_data->clock_out) ;
-                $jam = Carbon::parse($today_data->shift->end) ;
-                if ($user->lte($jam)) {
-                    $sec_pulang = $jam->diffInSeconds($user);
-                    $hit_pulang = gmdate('H:i',$sec_pulang);
-                }
-            }
+            [$sec_datang, $sec_pulang] = $this->lateEarlySeconds($today_data);
+            $hit_datang = $sec_datang !== null ? gmdate('H:i', $sec_datang) : '';
+            $hit_pulang = $sec_pulang !== null ? gmdate('H:i', $sec_pulang) : '';
+            $sec_datang = $sec_datang ?? 0;
+            $sec_pulang = $sec_pulang ?? 0;
             $num++;
              $activeWorksheet->setCellValue('A'.$num, $currentDate->format('d-m-Y'));
              $activeWorksheet->setCellValue('B'.$num, $currentDate->format('l'));
@@ -385,7 +372,8 @@ class AttendanceController extends Controller
                  ->getFill()
                  ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
                  ->getStartColor()->setARGB('FFE3A6AA');
-             }$activeWorksheet->getRowDimension($num)->setRowHeight(30, 'pt');
+             }
+             $activeWorksheet->getRowDimension($num)->setRowHeight(30, 'pt');
              $activeWorksheet->getStyle('A8'.':G'.$num)->applyFromArray([
                  'font' => [
                      'size' => 12
@@ -409,6 +397,32 @@ class AttendanceController extends Controller
         $writer->save('php://output');
     }
     
+    private function lateEarlySeconds($clock)
+    {
+        $late = $early = null;
+        if (!$clock || !$clock->shift) {
+            return [$late, $early];
+        }
+        $start = Carbon::parse($clock->date.' '.$clock->shift->start);
+        $end = Carbon::parse($clock->date.' '.$clock->shift->end);
+        if ($start->gte($end)) {
+            $end->addDay();
+        }
+        if ($clock->clock_in) {
+            $in = Carbon::parse($clock->clock_in);
+            if ($in->gt($start)) {
+                $late = $in->diffInSeconds($start);
+            }
+        }
+        if ($clock->clock_out) {
+            $out = Carbon::parse($clock->clock_out);
+            if ($out->lt($end)) {
+                $early = $end->diffInSeconds($out);
+            }
+        }
+        return [$late, $early];
+    }
+
     public function details(Request $request, $id)
     {
         $user = Auth::guard('web')->user();
@@ -438,20 +452,9 @@ class AttendanceController extends Controller
                 $today_data = Clock::where('user_id', $id)->where('date', $currentDate->format('Y-m-d'))->with('shift')->first();
                 $hit_pulang = '';
                 $hit_datang= '';
-                if (isset($today_data->clock_in)) {
-                    $user = Carbon::parse($today_data->clock_in) ;
-                    $jam = Carbon::parse($today_data->shift->start);
-                    if ($user->gte($jam)) {
-                        $hit_datang = gmdate('H:i',$user->diffInSeconds($jam));
-                    }
-                }
-                if (isset($today_data->clock_out)) {
-                    $user = Carbon::parse($today_data->clock_out) ;
-                    $jam = Carbon::parse($today_data->shift->end) ;
-                    if ($user->lte($jam)) {
-                        $hit_pulang = gmdate('H:i',$jam->diffInSeconds($user));
-                    }
-                }
+                [$sec_datang, $sec_pulang] = $this->lateEarlySeconds($today_data);
+                $hit_datang = $sec_datang !== null ? gmdate('H:i', $sec_datang) : '';
+                $hit_pulang = $sec_pulang !== null ? gmdate('H:i', $sec_pulang) : '';
                 $data_collect->push([
                     'tanggal' => $currentDate->format('d-m-Y'),
                     'hari' => $currentDate->format('l'),
