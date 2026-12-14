@@ -138,11 +138,17 @@
                 }, {
                     data: 'hari'
                 }, {
-                    data: 'masuk'
+                    data: 'masuk',
+                    render: function(data) {
+                        return data ? moment(data, 'YYYY-MM-DD HH:mm:ss').format('HH:mm:ss') : '';
+                    }
                 }, {
                     data: 'telat'
                 }, {
-                    data: 'pulang'
+                    data: 'pulang',
+                    render: function(data) {
+                        return data ? moment(data, 'YYYY-MM-DD HH:mm:ss').format('HH:mm:ss') : '';
+                    }
                 }, {
                     data: 'cepat'
                 }, {
