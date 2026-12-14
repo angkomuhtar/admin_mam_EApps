@@ -369,9 +369,9 @@ class AttendanceController extends Controller
             $num++;
              $activeWorksheet->setCellValue('A'.$num, $currentDate->format('d-m-Y'));
              $activeWorksheet->setCellValue('B'.$num, $currentDate->format('l'));
-             $activeWorksheet->setCellValue('C'.$num, $today_data->clock_in ?? '');
+             $activeWorksheet->setCellValue('C'.$num, isset($today_data->clock_in) ? Carbon::parse($today_data->clock_in)->format('H:i:s') : '');
              $activeWorksheet->setCellValue('D'.$num, $hit_datang);
-             $activeWorksheet->setCellValue('E'.$num, $today_data->clock_out ?? '');
+             $activeWorksheet->setCellValue('E'.$num, isset($today_data->clock_out) ? Carbon::parse($today_data->clock_out)->format('H:i:s') : '');
              $activeWorksheet->setCellValue('F'.$num, $hit_pulang);
              $activeWorksheet->setCellValue('G'.$num, isset($today_data->clock_in) ? $today_data->shift->name : '');
              if ($sec_datang / 60 >= 1) {
