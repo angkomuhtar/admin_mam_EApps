@@ -40,6 +40,11 @@ class OAuthUserResource extends JsonResource
             // `position_id` = id jabatan mentah (dari tabel employees).
             'position_id' => $this->employee?->position_id,
 
+            'division_id' => $this->employee?->division_id,
+            'division' => $this->employee?->division?->division,
+            'site_id' => $this->employee?->site_id,
+            'site_code' => $this->employee?->site?->code,
+
             // Kolom `status` di tabel users bernilai 'Y' / 'N'.
             'is_active' => $this->status === 'Y',
         ];

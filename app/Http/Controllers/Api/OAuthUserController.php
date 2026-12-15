@@ -17,7 +17,7 @@ class OAuthUserController extends Controller
      */
     public function show(Request $request)
     {
-        $user = $request->user()->load(['profile', 'employee.position']);
+        $user = $request->user()->load(['profile', 'employee.position', 'employee.division', 'employee.site']);
 
         return new OAuthUserResource($user);
     }

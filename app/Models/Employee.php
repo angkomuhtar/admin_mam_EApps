@@ -70,6 +70,11 @@ class Employee extends Model
         return $this->belongsTo(Options::class, 'category_id', 'kode');
     }
 
+
+    public function site () {
+        return $this->belongsTo(Site::class);
+    }
+
     public function getLokasiAttribute()
     {
         $locArray = explode(',',$this->absen_location);
