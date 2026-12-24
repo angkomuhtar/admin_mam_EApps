@@ -10,29 +10,29 @@ return new class extends Migration
      */
     public function up(): void
     {
-        //
-        DB::statement("DROP VIEW IF EXISTS user_profile_view");
+		DB::statement("DROP VIEW IF EXISTS user_profile_view");
         
         DB::statement('
         CREATE VIEW user_profile_view AS
             select 
-                `users`.`id` AS `id`,
-                `users`.`username` AS `username`,
-                `users`.`phone_id` AS `phone_id`,
-                `employees`.`status` AS `emp_sts`,
-                `employees`.`contract_status` AS `contract_status`,
-                `employees`.`company_id`,
-                `users`.`status` AS `status`,
-                `profiles`.`name` AS `name`,
-                `divisions`.`division` AS `division`,
-                `positions`.`position` AS `position`,
-                `employees`.`nip` AS `nrp` 
-            from 
-            ((( 
-                (`users` join `employees` on((`users`.`id` = `employees`.`user_id`))) join `profiles` on((`users`.`id` = `profiles`.`user_id`))) join `positions` on((`employees`.`position_id` = `positions`.`id`))) join `divisions` on((`employees`.`division_id` = `divisions`.`id`)))
+                `empapps`.`users`.`id` AS `id`,
+                `empapps`.`users`.`username` AS `username`,
+                `empapps`.`users`.`phone_id` AS `phone_id`,
+                `empapps`.`employees`.`status` AS `emp_sts`,
+                `empapps`.`employees`.`contract_status` AS `contract_status`,
+                `empapps`.`users`.`status` AS `status`,
+                `empapps`.`profiles`.`name` AS `name`,
+                `empapps`.`divisions`.`division` AS `division`,
+                `empapps`.`positions`.`position` AS `position`,
+                `empapps`.`employees`.`nip` AS `nrp`,
+                `empapps`.`position_class`.`class` AS `class`,
+                `empapps`.`position_class`.`class_name` AS `class_name` 
+                from (((((`empapps`.`users` 
+                    join `empapps`.`employees` on((`empapps`.`users`.`id` = `empapps`.`employees`.`user_id`))) 
+                    join `empapps`.`profiles` on((`empapps`.`users`.`id` = `empapps`.`profiles`.`user_id`))) 
+                    join `empapps`.`positions` on((`empapps`.`employees`.`position_id` = `empapps`.`positions`.`id`))) left join `empapps`.`position_class` on((`empapps`.`positions`.`class_id` = `empapps`.`position_class`.`id`))) join `empapps`.`divisions` on((`empapps`.`employees`.`division_id` = `empapps`.`divisions`.`id`)))
         ');
     }
-
     /**
      * Reverse the migrations.
      */
